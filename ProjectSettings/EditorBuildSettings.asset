@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Main/Main.unity
     guid: 899bd12ea69c64f40a5416025f77422c
   - enabled: 1
+    path: Assets/Scenes/World01/W01_L01_TheFirstSignal.unity
+    guid: e792bef091242084bb11778b2fb6238b
+  - enabled: 1
     path: Assets/Scenes/TestLevels/MovementTest.unity
     guid: afb8c395f75eaed45a501455b0d87f07
   m_configObjects: {}

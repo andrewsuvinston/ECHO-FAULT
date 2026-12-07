@@ -26,6 +26,7 @@ namespace EchoFault.Systems
         [Header("Pause Menu Buttons")]
         [SerializeField] private PressTouchButton resumeButton;
         [SerializeField] private PressTouchButton restartButton;
+        [SerializeField] private PressTouchButton mainMenuButton;
 
         [Header("Platform Visibility")]
         [Tooltip("When enabled, hides touch controls on desktop platforms like Windows.")]
@@ -96,6 +97,11 @@ namespace EchoFault.Systems
                 restartButton.OnPressed.AddListener(HandleRestartPressed);
             }
 
+            if (mainMenuButton != null)
+            {
+                mainMenuButton.OnPressed.AddListener(HandleMainMenuPressed);
+            }
+
             if (gameManager != null)
             {
                 gameManager.OnPauseChanged += HandlePauseStateChanged;
@@ -132,6 +138,11 @@ namespace EchoFault.Systems
             if (restartButton != null)
             {
                 restartButton.OnPressed.RemoveListener(HandleRestartPressed);
+            }
+
+            if (mainMenuButton != null)
+            {
+                mainMenuButton.OnPressed.RemoveListener(HandleMainMenuPressed);
             }
 
             if (gameManager != null)
@@ -220,6 +231,11 @@ namespace EchoFault.Systems
             {
                 gameManager.RestartCurrentScene();
             }
+        }
+
+        private void HandleMainMenuPressed()
+        {
+            LevelProgression.LoadMainMenu();
         }
 
         private void HandlePauseStateChanged(bool isPaused)

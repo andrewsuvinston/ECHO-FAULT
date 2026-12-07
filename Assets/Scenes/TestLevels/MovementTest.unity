@@ -647,6 +647,9 @@ MonoBehaviour:
   target: {fileID: 446472292}
   offset: {x: 0, y: 16}
   smoothTime: 0.12
+  useBounds: 0
+  minBounds: {x: -1000, y: -500}
+  maxBounds: {x: 1000, y: 500}
   mode: 0
 --- !u!81 &1475523790
 AudioListener:
@@ -788,7 +791,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5041817885139639340, guid: 4aa39766c14c00840bc7d38a8b677de7, type: 3}
   m_PrefabInstance: {fileID: 1553368284}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1706091002
+--- !u!1001 &1667472110
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -1106,4 +1109,4 @@ SceneRoots:
   - {fileID: 1839996818}
   - {fileID: 446472290}
   - {fileID: 703356111}
-  - {fileID: 1706091002}
+  - {fileID: 1667472110}

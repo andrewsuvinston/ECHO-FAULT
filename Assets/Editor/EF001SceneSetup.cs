@@ -33,7 +33,8 @@ namespace EchoFault.Editor
             bool prefabMissingOrOld =
                 !File.Exists(MobileControlsPrefabPath) ||
                 string.IsNullOrEmpty(rightArrowGuid) ||
-                !File.ReadAllText(MobileControlsPrefabPath).Contains(rightArrowGuid);
+                !File.ReadAllText(MobileControlsPrefabPath).Contains(rightArrowGuid) ||
+                !File.ReadAllText(MobileControlsPrefabPath).Contains("mainMenuButton");
 
             bool sceneMissingOrOld =
                 !File.Exists(MovementTestScenePath) ||
@@ -103,7 +104,7 @@ namespace EchoFault.Editor
             ConfigureUISprite("Assets/Sprites/UI/GlassPanelRounded.png", new Vector4(36f, 36f, 36f, 36f));
         }
 
-        private static void ConfigurePixelSprite(string assetPath)
+        internal static void ConfigurePixelSprite(string assetPath)
         {
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)
@@ -146,6 +147,7 @@ namespace EchoFault.Editor
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/WandererPlaceholder.png");
 
             GameObject go = new GameObject("Wanderer");
+            go.tag = "Player";
             int playerLayer = LayerMask.NameToLayer("Player");
             if (playerLayer >= 0)
             {
@@ -169,6 +171,7 @@ namespace EchoFault.Editor
             col.offset = Vector2.zero;
 
             PlayerController2D controller = go.AddComponent<PlayerController2D>();
+            go.AddComponent<PlayerAudioFeedback>();
             SerializedObject so = new SerializedObject(controller);
             int groundLayer = LayerMask.NameToLayer("Ground");
             if (groundLayer >= 0)
@@ -255,20 +258,20 @@ namespace EchoFault.Editor
             HoldTouchButton leftBtn = CreateArrowGlassButton<HoldTouchButton>(
                 "LeftButton", safeAreaGo.transform,
                 new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(56f, 52f), new Vector2(200f, 170f),
+                new Vector2(56f, 52f), new Vector2(200f, 170f), new Vector2(200f, 170f),
                 leftBase, leftBorder, leftGlow);
 
             HoldTouchButton rightBtn = CreateArrowGlassButton<HoldTouchButton>(
                 "RightButton", safeAreaGo.transform,
                 new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(306f, 52f), new Vector2(200f, 170f),
+                new Vector2(306f, 52f), new Vector2(200f, 170f), new Vector2(200f, 170f),
                 rightBase, rightBorder, rightGlow);
 
-            // Bottom-right upward jump arrow (175x175)
+            // Bottom-right upward jump arrow (195x195 visual inside 215x215 touch hit area)
             PressTouchButton jumpBtn = CreateArrowGlassButton<PressTouchButton>(
                 "JumpButton", safeAreaGo.transform,
                 new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(-56f, 52f), new Vector2(175f, 175f),
+                new Vector2(-46f, 42f), new Vector2(215f, 215f), new Vector2(195f, 195f),
                 upBase, upBorder, upGlow);
 
             // Top-right pause button (small rounded rectangle, 76x60)
@@ -281,7 +284,7 @@ namespace EchoFault.Editor
             // Functional Liquid Glass Pause Menu (shared across Android & Windows)
             GameObject pauseMenuPanel = CreatePauseMenuPanel(
                 canvasGo.transform, panelRounded,
-                out PressTouchButton resumeBtn, out PressTouchButton restartBtn);
+                out PressTouchButton resumeBtn, out PressTouchButton restartBtn, out PressTouchButton mainMenuBtn);
 
             SerializedObject so = new SerializedObject(controlsUI);
             so.FindProperty("controlsRoot").objectReferenceValue = safeAreaGo;
@@ -292,6 +295,7 @@ namespace EchoFault.Editor
             so.FindProperty("pauseButton").objectReferenceValue = pauseBtn;
             so.FindProperty("resumeButton").objectReferenceValue = resumeBtn;
             so.FindProperty("restartButton").objectReferenceValue = restartBtn;
+            so.FindProperty("mainMenuButton").objectReferenceValue = mainMenuBtn;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(canvasGo, MobileControlsPrefabPath);
@@ -305,7 +309,8 @@ namespace EchoFault.Editor
             Vector2 anchor,
             Vector2 pivot,
             Vector2 anchoredPos,
-            Vector2 size,
+            Vector2 hitSize,
+            Vector2 visualSize,
             Sprite baseSprite,
             Sprite borderSprite,
             Sprite glowSprite) where T : Component
@@ -318,18 +323,47 @@ namespace EchoFault.Editor
             rect.anchorMax = anchor;
             rect.pivot = pivot;
             rect.anchoredPosition = anchoredPos;
-            rect.sizeDelta = size;
+            rect.sizeDelta = hitSize;
 
-            // Arrow silhouette itself is the button & raycast target
-            Image baseImg = btnGo.AddComponent<Image>();
-            baseImg.sprite = baseSprite;
-            baseImg.preserveAspect = true;
-            baseImg.color = new Color(0.08f, 0.16f, 0.24f, 0.62f);
-            baseImg.raycastTarget = true;
+            // Invisible hit-area graphic when hitSize > visualSize, or direct arrow graphic when equal.
+            bool separateHitArea = hitSize != visualSize;
+            Image baseImg;
+            Transform visualParent = btnGo.transform;
+
+            if (separateHitArea)
+            {
+                Image hitImg = btnGo.AddComponent<Image>();
+                hitImg.color = new Color(0f, 0f, 0f, 0f);
+                hitImg.raycastTarget = true;
+
+                GameObject visualGo = new GameObject("Base");
+                visualGo.transform.SetParent(btnGo.transform, false);
+                RectTransform visRect = visualGo.AddComponent<RectTransform>();
+                visRect.anchorMin = new Vector2(0.5f, 0.5f);
+                visRect.anchorMax = new Vector2(0.5f, 0.5f);
+                visRect.pivot = new Vector2(0.5f, 0.5f);
+                visRect.anchoredPosition = Vector2.zero;
+                visRect.sizeDelta = visualSize;
+
+                baseImg = visualGo.AddComponent<Image>();
+                baseImg.sprite = baseSprite;
+                baseImg.preserveAspect = true;
+                baseImg.color = new Color(0.08f, 0.16f, 0.24f, 0.62f);
+                baseImg.raycastTarget = false;
+                visualParent = visualGo.transform;
+            }
+            else
+            {
+                baseImg = btnGo.AddComponent<Image>();
+                baseImg.sprite = baseSprite;
+                baseImg.preserveAspect = true;
+                baseImg.color = new Color(0.08f, 0.16f, 0.24f, 0.62f);
+                baseImg.raycastTarget = true;
+            }
 
             // Subtle outer glow around the arrow silhouette
             GameObject glowGo = new GameObject("Glow");
-            glowGo.transform.SetParent(btnGo.transform, false);
+            glowGo.transform.SetParent(visualParent, false);
             RectTransform glowRect = glowGo.AddComponent<RectTransform>();
             glowRect.anchorMin = Vector2.zero;
             glowRect.anchorMax = Vector2.one;
@@ -343,7 +377,7 @@ namespace EchoFault.Editor
 
             // Minimal soft edge highlight
             GameObject borderGo = new GameObject("Border");
-            borderGo.transform.SetParent(btnGo.transform, false);
+            borderGo.transform.SetParent(visualParent, false);
             RectTransform borderRect = borderGo.AddComponent<RectTransform>();
             borderRect.anchorMin = Vector2.zero;
             borderRect.anchorMax = Vector2.one;
@@ -462,7 +496,8 @@ namespace EchoFault.Editor
             Transform parent,
             Sprite panelSprite,
             out PressTouchButton resumeButton,
-            out PressTouchButton restartButton)
+            out PressTouchButton restartButton,
+            out PressTouchButton mainMenuButton)
         {
             GameObject backdrop = new GameObject("PauseMenuPanel");
             backdrop.transform.SetParent(parent, false);
@@ -484,7 +519,7 @@ namespace EchoFault.Editor
             cardRect.anchorMax = new Vector2(0.5f, 0.5f);
             cardRect.pivot = new Vector2(0.5f, 0.5f);
             cardRect.anchoredPosition = Vector2.zero;
-            cardRect.sizeDelta = new Vector2(520f, 340f);
+            cardRect.sizeDelta = new Vector2(520f, 430f);
 
             Image cardImg = card.AddComponent<Image>();
             cardImg.sprite = panelSprite;
@@ -511,14 +546,15 @@ namespace EchoFault.Editor
             titleText.raycastTarget = false;
             AssignBuiltinFont(titleText);
 
-            resumeButton = CreateMenuGlassButton("ResumeButton", card.transform, new Vector2(0f, 18f), "RESUME", panelSprite);
-            restartButton = CreateMenuGlassButton("RestartButton", card.transform, new Vector2(0f, -84f), "RESTART", panelSprite);
+            resumeButton = CreateMenuGlassButton("ResumeButton", card.transform, new Vector2(0f, 58f), "RESUME", panelSprite);
+            restartButton = CreateMenuGlassButton("RestartButton", card.transform, new Vector2(0f, -34f), "RESTART", panelSprite);
+            mainMenuButton = CreateMenuGlassButton("MainMenuButton", card.transform, new Vector2(0f, -126f), "MAIN MENU", panelSprite);
 
             backdrop.SetActive(false);
             return backdrop;
         }
 
-        private static PressTouchButton CreateMenuGlassButton(
+        internal static PressTouchButton CreateMenuGlassButton(
             string name,
             Transform parent,
             Vector2 anchoredPos,
@@ -567,7 +603,7 @@ namespace EchoFault.Editor
             return pressBtn;
         }
 
-        private static void AssignBuiltinFont(Text text)
+        internal static void AssignBuiltinFont(Text text)
         {
             Font builtinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (builtinFont != null)

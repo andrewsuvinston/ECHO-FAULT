@@ -3,7 +3,7 @@
 A dark pixel-art 2D precision platformer and puzzle adventure built in Unity 2D.  
 You control the **Wanderer**, a mysterious hooded traveler navigating **THE SYSTEM**—an artificial simulation that has begun to malfunction.
 
-> **Current Milestone:** `EF-001` — Unity Project Initialization and Player Movement
+> **Current Milestone:** `EF-002` — World 01: The Awakening / Level 01: The First Signal
 
 ---
 
@@ -27,8 +27,9 @@ You control the **Wanderer**, a mysterious hooded traveler navigating **THE SYST
 
 ## How to Run the Game
 
-- **Option A (Entry Scene):** Open `Assets/Scenes/Main/Main.unity` and press **Play** (`Ctrl + P`). `MainSceneLoader` automatically loads `MovementTest`.
-- **Option B (Direct Test Level):** Open `Assets/Scenes/TestLevels/MovementTest.unity` directly and press **Play**.
+- **Option A (Main Menu):** Open `Assets/Scenes/Main/Main.unity` and press **Play** (`Ctrl + P`), then click **ENTER SIMULATION** (or press `Enter`/`Space`) to launch `W01_L01_TheFirstSignal`.
+- **Option B (Direct Level 01):** Open `Assets/Scenes/World01/W01_L01_TheFirstSignal.unity` directly and press **Play**.
+- **Option C (Movement Sandbox):** Open `Assets/Scenes/TestLevels/MovementTest.unity` directly and press **Play**.
 
 ---
 
@@ -64,12 +65,14 @@ You control the **Wanderer**, a mysterious hooded traveler navigating **THE SYST
 - **Test Level (`MovementTest.unity`) & Game Loop (`GameManager.cs`):**
   - Starting platform, long ground floor, and multi-height platforms on the `Ground` layer.
   - Instant scene restart (`R`) and pause/resume (`Escape`) with minimal pause overlay.
+- **World 01 — Level 01: The First Signal (`W01_L01_TheFirstSignal.unity`):**
+  - Four-section industrial facility (`Awakening`, `The Broken Passage`, `The System's First Trick`, `The Final Passage`) with background wall panels, pillars, and ambient dust particles.
+  - Reusable gameplay systems: `LevelController`, `Checkpoint`, `HazardZone`, `MovingPlatform`, `CollapsingPlatform` (unstable nodes), `SurgeTrap` (telegraphed proximity & periodic energy conduits), `CollectibleSecret` (`EchoFragment`), `EnvironmentalClue` terminals, and `LevelExit` gateway.
+  - Audio foundation (`AudioManager`, `PlayerAudioFeedback`) with ambient hum and jump/land/trap/checkpoint/secret/completion `.wav` clips.
+  - Main Menu (`MainMenuUI`) and Level Completion overlay (`LevelCompleteUI`) with story reveal and offline `PlayerPrefs` progression (`LevelProgression`).
 - **Android Touch Controls (`MobileControlsCanvas.prefab`):**
-  - Landscape-only Liquid Glass arrow HUD: thick, rounded solid chevron silhouettes (`Left` and `Right` at `200×170` with `50px` gap, `Jump` rotated 90° CCW upward at `175×175`, and `Pause` `Ⅱ` at `76×60`) inside `SafeAreaFitter`.
-  - Translucent dark blue/cyan glass fill, thin soft edge highlight, gentle inner reflection, and smooth `Time.unscaledDeltaTime` scale (`0.91`) + brightness + glow feedback.
-  - Functional Liquid Glass Pause Menu (`RESUME` and `RESTART`) shared across Android and Windows.
-  - Multi-touch `EventSystem` pointer handling (`HoldTouchButton`, `PressTouchButton`) that supports simultaneous movement + jump and clears state on release, exit, cancel, or focus loss.
-  - Automatically hidden on Windows standalone; toggle `Force Show In Editor` on `MobileControlsUI` to test in the Editor.
+  - Landscape-only Liquid Glass arrow HUD: thick, rounded solid chevron silhouettes (`Left` and `Right` at `200×170` with `50px` gap, enlarged `Jump` `195×195` visual inside `215×215` hit area, and `Pause` `Ⅱ` at `76×60`) inside `SafeAreaFitter`.
+  - Functional Liquid Glass Pause Menu (`RESUME`, `RESTART`, `MAIN MENU`) shared across Android and Windows.
 
 ---
 
